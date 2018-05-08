@@ -1,0 +1,60 @@
+= PSGPCM Format
+
+
+* Indexed Format
++
+Z80 側でテーブルを参照して、実際にセットする値を求める。
+テーブルの種類が異なるだけで、s8, u8, table index の PSG ポートへの書き込み処理コードは同じ。
+[horizontal]
+Encoding:;;
+ 8bit encoding (s8, u8, or table index)
+Sampling Frequency:;;
+ < 20kHz (307clock/frameを実現できれば)
+precision,stride:;; (8,8)
+チャンネル間ジッタ:;;
+ あり。>24clock
+
+
+* Raw Format 
++
+Raw Format は書き込み方式により、2つ考えられる。データの並びとしては同じ。波形のエンコードをどうするかにより、同じ入力で同じデータ出力となるとは限らない。
++
+** A
++
+1 回の周期で 3 ch を書き換える方法
+[horizontal]
+Encoding:;;
+ unpacked 4bit x 3 encoding (PSG Volume value x 3)
+Sampling Frequency:;;
+  < 20kHz (307clock/frameを実現できれば)
+precision,stride:;; あえて言うなら(12,24)
+チャンネル間ジッタ:;;
+ あり。>24clock
+
+** B
++
+1 回の周期で 1 ch を書き換える方法。チャンネルは順繰り。
+[horizontal]
+Encoding:;;
+ 4bit encoding (PSG Volume value)
+Sampling Frequency:;;
+  < 40kHz/ch (153clock/frameを実現できれば)
+precision,stride:;; あえて言うなら(4,8)
+チャンネル間ジッタ:;;
+ 定義されない
+
+== Raw Format B 方式
+これまでも考えた人はいるかもしれないが、エンコードするのが大変なので、
+PSG がつながっているような CPU で処理をするのは現実的ではなかったのでは
+無かろうか。
+
+Z80 + PSG を音声のために専有しなければならないので、ゲームなどへの応用も難しい。
+
+LUNA ならば Z80 より何倍も高速な 68030 でエンコード演算が出来るので、
+十分に可能性がある。
+
+推定される音響特性はデルタPCMに近いものになると思われる。
+単一サンプルは4bitだが、ダイナミックレンジや分解能は他の形式と同じ。
+
+まあ他の方法はすでに他人がやっているから、やってみたいだけだったり。
+
